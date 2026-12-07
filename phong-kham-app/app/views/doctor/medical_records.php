@@ -84,10 +84,9 @@ require_once __DIR__ . '/../partials/navbar.php';
                 <div id="service-list"></div>
             </div>
             <div id="record-rx">
-                <p class="lead">Đơn thuốc, bỏ trống nếu chưa kê. Tick dòng rồi bấm xóa.</p>
+                <p class="lead">Đơn thuốc, bỏ trống nếu chưa kê.</p>
                 <div id="rx-lines">
                     <div class="rx-line" data-line>
-                        <label class="rx-check"><input type="checkbox" data-line-check> Chọn</label>
                         <label>Thuốc
                             <select name="medicine_id[]">
                                 <option value="">Chọn thuốc</option>
@@ -99,11 +98,15 @@ require_once __DIR__ . '/../partials/navbar.php';
                         <label>Số lượng <input type="number" name="quantity[]" min="1" step="1"></label>
                         <label>Liều <input type="text" name="dosage[]" placeholder="Sáng 1, tối 1"></label>
                         <label>Cách dùng <input type="text" name="usage[]" placeholder="Uống sau ăn"></label>
+                        <button class="rx-x" type="button" data-drop-line aria-label="Xóa dòng">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                        </button>
                     </div>
                 </div>
-                <p class="actions">
-                    <button class="btn-ghost" type="button" data-add-line>Thêm dòng thuốc</button>
-                    <button class="btn-logout" type="button" data-remove-line>Xóa dòng đã chọn</button>
+                <p class="rx-add">
+                    <button class="rx-plus" type="button" data-add-line aria-label="Thêm dòng thuốc">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                    </button>
                 </p>
             </div>
             <p><button class="btn-navy" type="submit" id="record-submit">Lưu bệnh án</button></p>

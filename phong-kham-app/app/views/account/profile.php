@@ -25,13 +25,11 @@ if ($currentGender !== '' && !in_array($currentGender, $genders, true)) {
 <?php if ($accountKind !== 'admin' && $profile): ?>
 <form class="card profile-sheet" action="/index.php?action=save_profile" method="POST" enctype="multipart/form-data">
     <aside class="profile-side">
-        <?php if (!empty($profile['photo'])): ?>
-            <img id="profile-preview" class="avatar avatar-lg" alt="" src="/index.php?action=account_photo">
-            <span id="profile-fallback" class="avatar avatar-lg avatar-empty" hidden><?php echo htmlspecialchars(mb_substr((string) ($profile['full_name'] ?? '?'), 0, 1)); ?></span>
-        <?php else: ?>
-            <img id="profile-preview" class="avatar avatar-lg" alt="" hidden>
-            <span id="profile-fallback" class="avatar avatar-lg avatar-empty"><?php echo htmlspecialchars(mb_substr((string) ($profile['full_name'] ?? '?'), 0, 1)); ?></span>
-        <?php endif; ?>
+        <img id="profile-preview" class="avatar avatar-lg<?php echo empty($profile['photo']) ? ' is-hidden' : ''; ?>" alt=""
+            <?php if (!empty($profile['photo'])): ?>src="/index.php?action=account_photo"<?php endif; ?>>
+        <span id="profile-fallback" class="avatar avatar-lg avatar-empty<?php echo !empty($profile['photo']) ? ' is-hidden' : ''; ?>">
+            <?php echo htmlspecialchars(mb_substr((string) ($profile['full_name'] ?? '?'), 0, 1)); ?>
+        </span>
         <label>Ảnh đại diện
             <input type="file" id="profile-photo" name="photo" accept="image/jpeg,image/png,image/webp">
         </label>

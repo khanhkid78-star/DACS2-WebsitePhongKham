@@ -270,10 +270,10 @@ if (window.jQuery) {
         var file = this.files && this.files[0];
         var img = document.getElementById(this.id === "proof-file" ? "proof-preview" : "profile-preview");
         if (!file || !img) return;
-        img.hidden = false;
+        img.classList.remove("is-hidden");
         img.src = URL.createObjectURL(file);
         var empty = document.getElementById("profile-fallback");
-        if (this.id === "profile-photo" && empty) empty.hidden = true;
+        if (this.id === "profile-photo" && empty) empty.classList.add("is-hidden");
     });
 
     jQuery(document).on("click", "tr.invoice-row", function (e) {
@@ -338,12 +338,12 @@ if (window.jQuery) {
                     html += "<img class=\"pay-qr\" alt=\"QR chuyển khoản\" src=\"/public/photos/qr-bank.png\">";
                     html += "<label>Ảnh minh chứng <input type=\"file\" id=\"proof-file\" name=\"proof\" accept=\"image/jpeg,image/png,image/webp\" required></label>";
                     html += "<img id=\"proof-preview\" class=\"proof-preview\" alt=\"\" hidden>";
-                    html += "<p><button class=\"btn-navy\" type=\"submit\">Thanh toán</button></p></form>";
+                    html += "<p class=\"modal-actions\"><button class=\"btn-navy\" type=\"submit\">Thanh toán</button></p></form>";
                 }
                 if ((role === "receptionist" || role === "admin") && d.status !== "Paid") {
                     html += "<form action=\"/index.php?action=pay_invoice\" method=\"POST\" onsubmit=\"return confirm('Xác nhận đã thu tiền?');\">";
                     html += "<input type=\"hidden\" name=\"invoice_id\" value=\"" + esc(String(d.invoice_id)) + "\">";
-                    html += "<p><button class=\"btn-navy\" type=\"submit\">Đã thu tiền</button></p></form>";
+                    html += "<p class=\"modal-actions\"><button class=\"btn-navy\" type=\"submit\">Đã thu tiền</button></p></form>";
                 }
                 jQuery("#invoice-detail-body").html(html);
             })
@@ -715,6 +715,22 @@ if (window.jQuery) {
         url.searchParams.set("tab", sessionStorage.getItem("pk_tab"));
         link.href = url.toString();
     }, true);
+
+    document.addEventListener("click", function (event) {
+        var btn = event.target.closest("[data-drop-line]");
+        if (!btn) return;
+        var row = btn.closest("[data-line]");
+        var box = document.getElementById("rx-lines");
+        if (!row || !box) return;
+        if (box.querySelectorAll("[data-line]").length <= 1) {
+            row.querySelectorAll("input, select, textarea").forEach(function (field) {
+                if (field.tagName === "SELECT") field.selectedIndex = 0;
+                else field.value = "";
+            });
+            return;
+        }
+        row.remove();
+    });
 
     document.addEventListener("submit", function (event) {
         var form = event.target;

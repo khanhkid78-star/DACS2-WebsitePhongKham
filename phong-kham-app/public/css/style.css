@@ -1454,3 +1454,65 @@ form.profile-sheet {
     border-radius: 8px;
     background: #fff;
 }
+
+[hidden],
+.is-hidden { display: none !important; }
+
+.book-page {
+    max-width: 640px;
+    margin: 0 auto;
+}
+
+.modal-actions,
+.modal-card form > p,
+#panel-login form > p,
+#panel-register form > p,
+.form-narrow > p,
+.profile-main > p,
+.account-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    align-items: center;
+}
+
+.rx-line {
+    grid-template-columns: 1.6fr 0.7fr 0.9fr 1.2fr 36px;
+}
+.rx-x, .rx-plus {
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    padding: 0;
+}
+.rx-x {
+    width: 36px;
+    height: 36px;
+    margin-bottom: 6px;
+}
+.rx-x svg {
+    width: 22px;
+    height: 22px;
+    stroke: #b42318;
+    fill: none;
+    stroke-width: 2.4;
+}
+.rx-add {
+    display: flex;
+    justify-content: center;
+    margin: 6px 0 0;
+}
+.rx-plus {
+    width: 46px;
+    height: 46px;
+    border: 1px solid #e4dcd0;
+    border-radius: 999px;
+    background: #fffdf8;
+}
+.rx-plus svg {
+    width: 26px;
+    height: 26px;
+    stroke: #0a3a6b;
+    fill: none;
+    stroke-width: 2.2;
+}
