@@ -25,15 +25,20 @@ if ($currentGender !== '' && !in_array($currentGender, $genders, true)) {
 <?php if ($accountKind !== 'admin' && $profile): ?>
 <form class="card profile-sheet" action="/index.php?action=save_profile" method="POST" enctype="multipart/form-data">
     <aside class="profile-side">
-        <img id="profile-preview" class="avatar avatar-lg<?php echo empty($profile['photo']) ? ' is-hidden' : ''; ?>" alt=""
-            <?php if (!empty($profile['photo'])): ?>src="/index.php?action=account_photo"<?php endif; ?>>
-        <span id="profile-fallback" class="avatar avatar-lg avatar-empty<?php echo !empty($profile['photo']) ? ' is-hidden' : ''; ?>">
-            <?php echo htmlspecialchars(mb_substr((string) ($profile['full_name'] ?? '?'), 0, 1)); ?>
-        </span>
+        <div class="shot">
+            <img id="profile-preview" class="avatar avatar-lg<?php echo empty($profile['photo']) ? ' is-hidden' : ''; ?>" alt=""
+                <?php if (!empty($profile['photo'])): ?>src="/index.php?action=account_photo"<?php endif; ?>>
+            <span id="profile-fallback" class="avatar avatar-lg avatar-empty<?php echo !empty($profile['photo']) ? ' is-hidden' : ''; ?>">
+                <?php echo htmlspecialchars(mb_substr((string) ($profile['full_name'] ?? '?'), 0, 1)); ?>
+            </span>
+            <button class="shot-x" id="profile-clear" type="button" aria-label="Xóa ảnh" <?php echo empty($profile['photo']) ? 'hidden' : ''; ?>>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+        </div>
         <label>Ảnh đại diện
             <input type="file" id="profile-photo" name="photo" accept="image/jpeg,image/png,image/webp">
         </label>
-        <label class="rx-check"><input type="checkbox" name="clear_photo" value="1"> Xóa ảnh hiện tại</label>
+        <input type="hidden" name="clear_photo" id="clear-photo" value="">
     </aside>
 
     <div class="profile-main">

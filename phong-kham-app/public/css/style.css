@@ -1516,3 +1516,82 @@ form.profile-sheet {
     fill: none;
     stroke-width: 2.2;
 }
+
+.profile-main { min-width: 0; }
+.profile-main .form-row {
+    align-items: end;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.profile-main label { min-width: 0; }
+.profile-main input,
+.profile-main select { height: 46px; }
+
+.shot {
+    position: relative;
+    width: 96px;
+    height: 96px;
+    margin: 0 auto 12px;
+}
+.shot .avatar-lg {
+    display: block;
+    width: 96px;
+    height: 96px;
+    margin: 0;
+    object-fit: cover;
+}
+.shot-x {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: #fff;
+    box-shadow: 0 0 0 1px #f3d0d0;
+    cursor: pointer;
+}
+.shot-x svg {
+    width: 14px;
+    height: 14px;
+    stroke: #e08a8a;
+    fill: none;
+    stroke-width: 2.4;
+}
+.shot-x[hidden] { display: none !important; }
+
+.svc-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 10px;
+    font-size: 16px;
+    font-weight: 600;
+}
+.svc-check input {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+}
+
+.pay-block { text-align: center; margin: 12px 0 16px; }
+.pay-title { margin: 0 0 8px; text-align: center; }
+.pay-qr {
+    display: block;
+    width: min(280px, 72%);
+    height: auto;
+    margin: 0 auto;
+}
+.proof-shot {
+    width: min(280px, 100%);
+    height: auto;
+    margin-top: 12px;
+}
+.proof-shot .proof-preview {
+    width: 100%;
+    height: auto;
+    max-height: 280px;
+    margin: 0;
+    object-fit: contain;
+}

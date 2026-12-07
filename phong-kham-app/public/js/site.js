@@ -268,12 +268,43 @@ if (window.jQuery) {
 
     jQuery(document).on("change", "#proof-file, #profile-photo", function () {
         var file = this.files && this.files[0];
-        var img = document.getElementById(this.id === "proof-file" ? "proof-preview" : "profile-preview");
-        if (!file || !img) return;
-        img.classList.remove("is-hidden");
-        img.src = URL.createObjectURL(file);
+        if (!file) return;
+        if (this.id === "profile-photo") {
+            var img = document.getElementById("profile-preview");
+            var empty = document.getElementById("profile-fallback");
+            var x = document.getElementById("profile-clear");
+            var flag = document.getElementById("clear-photo");
+            if (img) { img.classList.remove("is-hidden"); img.src = URL.createObjectURL(file); }
+            if (empty) empty.classList.add("is-hidden");
+            if (x) x.hidden = false;
+            if (flag) flag.value = "";
+            return;
+        }
+        var shot = document.getElementById("proof-shot");
+        var preview = document.getElementById("proof-preview");
+        if (shot) shot.classList.remove("is-hidden");
+        if (preview) preview.src = URL.createObjectURL(file);
+    });
+
+    jQuery(document).on("click", "#profile-clear", function () {
+        var img = document.getElementById("profile-preview");
         var empty = document.getElementById("profile-fallback");
-        if (this.id === "profile-photo" && empty) empty.classList.add("is-hidden");
+        var file = document.getElementById("profile-photo");
+        var flag = document.getElementById("clear-photo");
+        if (img) { img.classList.add("is-hidden"); img.removeAttribute("src"); }
+        if (empty) empty.classList.remove("is-hidden");
+        if (file) file.value = "";
+        if (flag) flag.value = "1";
+        this.hidden = true;
+    });
+
+    jQuery(document).on("click", "#proof-clear", function () {
+        var shot = document.getElementById("proof-shot");
+        var file = document.getElementById("proof-file");
+        var preview = document.getElementById("proof-preview");
+        if (file) file.value = "";
+        if (preview) preview.removeAttribute("src");
+        if (shot) shot.classList.add("is-hidden");
     });
 
     jQuery(document).on("click", "tr.invoice-row", function (e) {
@@ -334,10 +365,13 @@ if (window.jQuery) {
                 if (role === "patient" && d.status !== "Paid") {
                     html += "<form action=\"/index.php?action=submit_proof\" method=\"POST\" enctype=\"multipart/form-data\">";
                     html += "<input type=\"hidden\" name=\"invoice_id\" value=\"" + esc(String(d.invoice_id)) + "\">";
-                    html += "<p><strong>Chuyển khoản</strong></p>";
-                    html += "<img class=\"pay-qr\" alt=\"QR chuyển khoản\" src=\"/public/photos/qr-bank.png\">";
+                    html += "<div class=\"pay-block\"><p class=\"pay-title\"><strong>Chuyển khoản</strong></p>";
+                    html += "<img class=\"pay-qr\" alt=\"QR chuyển khoản\" src=\"/public/photos/qr-bank.png\"></div>";
                     html += "<label>Ảnh minh chứng <input type=\"file\" id=\"proof-file\" name=\"proof\" accept=\"image/jpeg,image/png,image/webp\" required></label>";
-                    html += "<img id=\"proof-preview\" class=\"proof-preview\" alt=\"\" hidden>";
+                    html += "<div class=\"shot proof-shot is-hidden\" id=\"proof-shot\">";
+                    html += "<img id=\"proof-preview\" class=\"proof-preview\" alt=\"Minh chứng\">";
+                    html += "<button class=\"shot-x\" id=\"proof-clear\" type=\"button\" aria-label=\"Xóa ảnh\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg></button>";
+                    html += "</div>";
                     html += "<p class=\"modal-actions\"><button class=\"btn-navy\" type=\"submit\">Thanh toán</button></p></form>";
                 }
                 if ((role === "receptionist" || role === "admin") && d.status !== "Paid") {
@@ -440,7 +474,7 @@ if (window.jQuery) {
         
         var html = "";
         (data.services || []).forEach(function (row) {
-            html += "<label class=\"rx-check\"><input type=\"checkbox\" name=\"service_id[]\" value=\"" + row.service_id + "\""
+            html += "<label class=\"svc-check\"><input type=\"checkbox\" name=\"service_id[]\" value=\"" + row.service_id + "\""
                 + (picked[String(row.service_id)] ? " checked" : "") + "> "
                 + esc(row.name) + " — " + esc(vnd(row.price)) + " đ</label>";
         });
