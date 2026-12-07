@@ -1426,3 +1426,31 @@ body.staff-home .container {
     width: auto;
     margin: 0;
 }
+
+
+form.profile-sheet {
+    margin-bottom: 36px;
+}
+.account-card {
+    clear: both;
+    margin-top: 12px;
+}
+.account-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+}
+.account-actions form {
+    margin: 0;
+}
+.pay-qr,
+.proof-preview {
+    display: block;
+    width: 180px;
+    max-width: 100%;
+    margin: 8px 0 12px;
+    border: 1px solid #e4dcd0;
+    border-radius: 8px;
+    background: #fff;
+}

@@ -25,16 +25,19 @@ if ($currentGender !== '' && !in_array($currentGender, $genders, true)) {
 <?php if ($accountKind !== 'admin' && $profile): ?>
 <form class="card profile-sheet" action="/index.php?action=save_profile" method="POST" enctype="multipart/form-data">
     <aside class="profile-side">
-        <?php if ($accountKind === 'patient' && !empty($profile['photo'])): ?>
-            <img class="avatar avatar-lg" alt="" src="/index.php?action=account_photo">
+        <?php if (!empty($profile['photo'])): ?>
+            <img id="profile-preview" class="avatar avatar-lg" alt="" src="/index.php?action=account_photo">
+            <span id="profile-fallback" class="avatar avatar-lg avatar-empty" hidden><?php echo htmlspecialchars(mb_substr((string) ($profile['full_name'] ?? '?'), 0, 1)); ?></span>
         <?php else: ?>
-            <span class="avatar avatar-lg avatar-empty"><?php echo htmlspecialchars(mb_substr((string) ($profile['full_name'] ?? '?'), 0, 1)); ?></span>
+            <img id="profile-preview" class="avatar avatar-lg" alt="" hidden>
+            <span id="profile-fallback" class="avatar avatar-lg avatar-empty"><?php echo htmlspecialchars(mb_substr((string) ($profile['full_name'] ?? '?'), 0, 1)); ?></span>
         <?php endif; ?>
-        <?php if ($accountKind === 'patient'): ?>
-            <label>Ảnh cá nhân <input type="file" name="photo" accept="image/jpeg,image/png,image/webp"></label>
-            <label class="rx-check"><input type="checkbox" name="clear_photo" value="1"> Xóa ảnh hiện tại</label>
-        <?php endif; ?>
+        <label>Ảnh đại diện
+            <input type="file" id="profile-photo" name="photo" accept="image/jpeg,image/png,image/webp">
+        </label>
+        <label class="rx-check"><input type="checkbox" name="clear_photo" value="1"> Xóa ảnh hiện tại</label>
     </aside>
+
     <div class="profile-main">
         <label>Họ tên <input type="text" name="full_name" value="<?php echo htmlspecialchars((string) ($profile['full_name'] ?? '')); ?>"></label>
         <div class="form-row">
@@ -71,18 +74,19 @@ if ($currentGender !== '' && !in_array($currentGender, $genders, true)) {
 </form>
 <?php endif; ?>
 
-<div class="card form-wide">
-    <form action="/index.php?action=save_account" method="POST">
-        <div class="form-row">
-            <label>Tên đăng nhập
-                <input type="text" name="username" required value="<?php echo htmlspecialchars((string) $accountUser['username']); ?>">
-            </label>
-            <label>Mật khẩu mới
-                <input type="password" name="password" minlength="5" placeholder="Để trống nếu không đổi">
-            </label>
-        </div>
-        <p><button class="btn-navy" type="submit">Lưu tài khoản</button></p>
-    </form>
+<div class="card form-wide account-card">
+    <form id="account-save" action="/index.php?action=save_account" method="POST">
+    <div class="form-row">
+        <label>Tên đăng nhập
+            <input type="text" name="username" required value="<?php echo htmlspecialchars((string) $accountUser['username']); ?>">
+        </label>
+        <label>Mật khẩu mới
+            <input type="password" name="password" minlength="5" placeholder="Để trống nếu không đổi">
+        </label>
+    </div>
+</form>
+<div class="account-actions">
+    <button class="btn-navy" type="submit" form="account-save">Lưu tài khoản</button>
     <form action="/index.php?action=delete_account" method="POST" onsubmit="return confirm('Xóa tài khoản này? Hồ sơ khám bệnh vẫn được giữ.');">
         <button class="btn-logout" type="submit">Xóa tài khoản</button>
     </form>

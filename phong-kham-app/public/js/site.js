@@ -266,6 +266,16 @@ if (window.jQuery) {
         openBox(jQuery(this).attr("data-open-box"));
     });
 
+    jQuery(document).on("change", "#proof-file, #profile-photo", function () {
+        var file = this.files && this.files[0];
+        var img = document.getElementById(this.id === "proof-file" ? "proof-preview" : "profile-preview");
+        if (!file || !img) return;
+        img.hidden = false;
+        img.src = URL.createObjectURL(file);
+        var empty = document.getElementById("profile-fallback");
+        if (this.id === "profile-photo" && empty) empty.hidden = true;
+    });
+
     jQuery(document).on("click", "tr.invoice-row", function (e) {
         if (jQuery(e.target).closest("button, a, form").length) return;
         var id = jQuery(this).attr("data-invoice-id");
@@ -314,6 +324,27 @@ if (window.jQuery) {
                 html += "<p><strong>Tổng tiền:</strong> " + esc(vnd(d.total_amount)) + " đ</p>";
                 html += "<p><strong>Phương thức:</strong> " + esc(d.payment_method || "") + "</p>";
                 html += "<p><strong>Trạng thái:</strong> " + esc(paid) + "</p>";
+
+                var role = document.body.getAttribute("data-role") || "";
+                var proved = d.has_proof === true || d.has_proof === "t" || d.has_proof === "1" || d.has_proof === 1;
+                if (proved) {
+                    html += "<p><strong>Minh chứng chuyển khoản</strong></p>";
+                    html += "<img class=\"proof-preview\" alt=\"Minh chứng\" src=\"/index.php?action=invoice_proof&id=" + encodeURIComponent(d.invoice_id) + "\">";
+                }
+                if (role === "patient" && d.status !== "Paid") {
+                    html += "<form action=\"/index.php?action=submit_proof\" method=\"POST\" enctype=\"multipart/form-data\">";
+                    html += "<input type=\"hidden\" name=\"invoice_id\" value=\"" + esc(String(d.invoice_id)) + "\">";
+                    html += "<p><strong>Chuyển khoản</strong></p>";
+                    html += "<img class=\"pay-qr\" alt=\"QR chuyển khoản\" src=\"/public/photos/qr-bank.png\">";
+                    html += "<label>Ảnh minh chứng <input type=\"file\" id=\"proof-file\" name=\"proof\" accept=\"image/jpeg,image/png,image/webp\" required></label>";
+                    html += "<img id=\"proof-preview\" class=\"proof-preview\" alt=\"\" hidden>";
+                    html += "<p><button class=\"btn-navy\" type=\"submit\">Thanh toán</button></p></form>";
+                }
+                if ((role === "receptionist" || role === "admin") && d.status !== "Paid") {
+                    html += "<form action=\"/index.php?action=pay_invoice\" method=\"POST\" onsubmit=\"return confirm('Xác nhận đã thu tiền?');\">";
+                    html += "<input type=\"hidden\" name=\"invoice_id\" value=\"" + esc(String(d.invoice_id)) + "\">";
+                    html += "<p><button class=\"btn-navy\" type=\"submit\">Đã thu tiền</button></p></form>";
+                }
                 jQuery("#invoice-detail-body").html(html);
             })
             .fail(function () {

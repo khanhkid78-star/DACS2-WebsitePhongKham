@@ -192,7 +192,7 @@ class Invoice {
     }
 
     public function fullView($invoice_id, $patient_id = null) {
-        $sql = "SELECT i.invoice_id, i.total_amount, i.payment_method, i.status, i.created_at,
+        $sql = "SELECT i.invoice_id, i.total_amount, i.payment_method, i.status, i.proof, i.created_at,
                     i.record_id,
                     COALESCE(m.patient_name, p.full_name) AS patient_name,
                     COALESCE(m.doctor_name, d.full_name) AS doctor_name,
@@ -232,6 +232,45 @@ class Invoice {
         $meds->execute(array(':id' => (int) $row['record_id']));
         $row['medicines'] = $row['record_id'] ? $meds->fetchAll(PDO::FETCH_ASSOC) : array();
         unset($row['record_id']);
+
+        $flag = $row['proof'] ?? null;
+        $row['has_proof'] = ($flag !== null && $flag !== '' && $flag !== false);
+        unset($row['proof']);
         return $row;
+    }
+
+
+    public function saveProof($invoice_id, $patient_id, $proof) {
+        $stmt = $this->conn->prepare(
+            "UPDATE invoices
+            SET proof = :proof, payment_method = 'Chuyển khoản'
+            WHERE invoice_id = :id AND patient_id = :patient_id AND status <> 'Paid'"
+        );
+        $stmt->execute(array(
+            ':proof' => $proof,
+            ':id' => (int) $invoice_id,
+            ':patient_id' => (int) $patient_id,
+        ));
+        return $stmt->rowCount() > 0;
+    }
+
+    public function readProof($invoice_id, $patient_id = null) {
+        $sql = "SELECT proof FROM invoices WHERE invoice_id = :id";
+        $params = array(':id' => (int) $invoice_id);
+        if ($patient_id !== null) {
+            $sql .= " AND patient_id = :patient_id";
+            $params[':patient_id'] = (int) $patient_id;
+        }
+        $stmt = $this->conn->prepare($sql);
+        $stmt->execute($params);
+        $raw = (string) $stmt->fetchColumn();
+        $cut = strpos($raw, '|');
+        if ($raw === '' || $cut === false) {
+            return null;
+        }
+        return array(
+            'mime' => substr($raw, 0, $cut),
+            'bytes' => base64_decode(substr($raw, $cut + 1)),
+        );
     }
 }

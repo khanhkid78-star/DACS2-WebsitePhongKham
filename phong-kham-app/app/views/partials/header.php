@@ -46,4 +46,4 @@
 require_once __DIR__ . '/../../helpers/Auth.php';
 Auth::startSession();
 ?>
-<body data-user="<?php echo (int) ($_SESSION['user_id'] ?? 0); ?>">
+<body data-user="<?php echo (int) ($_SESSION['user_id'] ?? 0); ?>" data-role="<?php echo htmlspecialchars((string) Auth::getRole()); ?>">

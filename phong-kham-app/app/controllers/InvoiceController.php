@@ -174,4 +174,50 @@ class InvoiceController {
         echo json_encode($row ? array('ok' => true, 'data' => $row) : array('ok' => false, 'error' => 'Không thấy hóa đơn'), JSON_UNESCAPED_UNICODE);
         exit();
     }
+
+    public function submitProof() {
+        Auth::checkRole(array('patient'));
+        $patientId = (int) ($_SESSION['patient_id'] ?? 0);
+        $invoiceId = (int) ($_POST['invoice_id'] ?? 0);
+        $proof = '';
+        if (!empty($_FILES['proof']['tmp_name'])) {
+            $proof = $this->packProof($_FILES['proof']);
+        }
+        if ($patientId < 1 || $invoiceId < 1 || $proof === '') {
+            Auth::flash('Chọn ảnh minh chứng JPG, PNG hoặc WEBP, nhỏ hơn 2MB.');
+        } elseif ($this->model()->saveProof($invoiceId, $patientId, $proof)) {
+            Auth::flash('Đã gửi minh chứng. Lễ tân sẽ xác nhận đã thu.', true);
+        } else {
+            Auth::flash('Không gửi được. Hóa đơn đã thu hoặc không phải của bạn.');
+        }
+        header('Location: /index.php?action=my_appointments#hoa-don');
+        exit();
+    }
+
+    public function proof() {
+        Auth::checkRole(array('patient', 'receptionist', 'admin'));
+        $patientFilter = Auth::getRole() === 'patient' ? (int) ($_SESSION['patient_id'] ?? 0) : null;
+        $photo = $this->model()->readProof((int) ($_GET['id'] ?? 0), $patientFilter);
+        if (!$photo) {
+            http_response_code(404);
+            exit();
+        }
+        header('Content-Type: ' . $photo['mime']);
+        header('Cache-Control: private, max-age=60');
+        echo $photo['bytes'];
+        exit();
+    }
+
+    private function packProof($file) {
+        if (($file['error'] ?? 1) !== UPLOAD_ERR_OK || ($file['size'] ?? 0) > 2 * 1024 * 1024) {
+            return '';
+        }
+        $raw = file_get_contents($file['tmp_name']);
+        $info = @getimagesizefromstring($raw);
+        $allowed = array('image/jpeg', 'image/png', 'image/webp');
+        if ($raw === false || !$info || !in_array($info['mime'], $allowed, true)) {
+            return '';
+        }
+        return $info['mime'] . '|' . base64_encode($raw);
+    }
 }

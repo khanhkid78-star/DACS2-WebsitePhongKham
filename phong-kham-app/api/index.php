@@ -167,6 +167,12 @@ switch ($action) {
     case 'pay_invoice':
         (new InvoiceController())->pay();
         break;
+    case 'submit_proof':
+        (new InvoiceController())->submitProof();
+        break;
+    case 'invoice_proof':
+        (new InvoiceController())->proof();
+        break;
     case 'save_user':
         (new AdminController())->saveUser();
         break;

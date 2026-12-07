@@ -380,11 +380,13 @@ class User {
             return $error;
         }
         $fields = $this->profileFields($kind, $input);
-        if ($kind === 'patient' && $photoValue !== null) {
+
+        if ($photoValue !== null) {
             $fields['photo'] = $photoValue;
-        } elseif ($kind === 'patient' && $clearPhoto) {
+        } elseif ($clearPhoto) {
             $fields['photo'] = null;
         }
+
         $idColumn = array(
             'patient' => 'patient_id',
             'doctor' => 'doctor_id',

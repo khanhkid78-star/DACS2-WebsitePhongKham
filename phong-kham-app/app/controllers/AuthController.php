@@ -275,7 +275,7 @@ class AuthController {
             exit();
         }
         $photoValue = null;
-        if (!empty($_FILES['photo']['tmp_name']) && Auth::getRole() === 'patient') {
+        if (!empty($_FILES['photo']['tmp_name'])) {
             $photoValue = $this->packPhoto($_FILES['photo']);
             if ($photoValue === '') {
                 Auth::flash('Ảnh phải là JPG, PNG hoặc WEBP và nhỏ hơn 2MB.');
@@ -299,7 +299,7 @@ class AuthController {
         $bundle = (new User((new Database())->getConnection()))->accountBundle((int) $_SESSION['user_id']);
         $raw = (string) ($bundle['profile']['photo'] ?? '');
         $cut = strpos($raw, '|');
-        if (!$bundle || $bundle['kind'] !== 'patient' || $cut === false) {
+        if (!$bundle || $cut === false) {
             http_response_code(404);
             exit();
         }
