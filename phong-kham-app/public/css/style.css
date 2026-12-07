@@ -1164,6 +1164,22 @@ body.side-open .container {
     margin-right: 20px;
 }
 
+.site-footer {
+    box-sizing: border-box;
+    transition: margin-left .22s ease, margin-right .22s ease;
+}
+
+body.side-hover .site-footer,
+body.side-open .site-footer {
+    margin-left: 260px;
+    margin-right: 20px;
+}
+
+body.side-hover .footer-grid,
+body.side-open .footer-grid {
+    max-width: none;
+}
+
 body:not(.side-hover):not(.side-open) .container {
     width: min(1140px, 100%);
     margin-left: auto;
@@ -1191,6 +1207,12 @@ html, body { overflow-x: hidden; }
 
     body.side-hover .container,
     body.side-open .container {
+        margin-left: 20px;
+        margin-right: 20px;
+    }
+
+    body.side-hover .site-footer,
+    body.side-open .site-footer {
         margin-left: 20px;
         margin-right: 20px;
     }
@@ -1433,6 +1455,8 @@ form.profile-sheet {
 }
 .account-card {
     clear: both;
+    width: 100%;
+    max-width: none;
     margin-top: 12px;
 }
 .account-actions {
