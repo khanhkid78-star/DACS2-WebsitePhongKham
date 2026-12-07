@@ -91,5 +91,6 @@ if ($currentGender !== '' && !in_array($currentGender, $genders, true)) {
         <button class="btn-logout" type="submit">Xóa tài khoản</button>
     </form>
 </div>
+</div>
 
 <?php require_once __DIR__ . '/../partials/footer.php'; ?>
