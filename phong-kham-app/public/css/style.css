@@ -1620,3 +1620,13 @@ form.profile-sheet {
     margin: 0;
     object-fit: contain;
 }
+
+.chart-box {
+    position: relative;
+    height: 260px;
+}
+.chart-box canvas {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+}

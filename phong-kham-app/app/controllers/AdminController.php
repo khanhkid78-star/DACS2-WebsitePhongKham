@@ -136,26 +136,26 @@ class AdminController {
                     ) AS bucket
                 ),
                 rev AS (
-                    SELECT date_trunc('$trunc', created_at) AS bucket, SUM(total_amount) AS value
+                    SELECT date_trunc('$trunc', created_at)::timestamp AS bucket, SUM(total_amount) AS value
                     FROM invoices
                     WHERE status = 'Paid'
                       AND created_at >= date_trunc('$trunc', CURRENT_DATE) - interval '$back'
                     GROUP BY 1
                 ),
                 pat AS (
-                    SELECT date_trunc('$trunc', created_at) AS bucket, COUNT(*) AS value
+                    SELECT date_trunc('$trunc', created_at)::timestamp AS bucket, COUNT(*) AS value
                     FROM patients
                     WHERE created_at >= date_trunc('$trunc', CURRENT_DATE) - interval '$back'
                     GROUP BY 1
                 ),
                 rec AS (
-                    SELECT date_trunc('$trunc', visit_date) AS bucket, COUNT(*) AS value
+                    SELECT date_trunc('$trunc', visit_date)::timestamp AS bucket, COUNT(*) AS value
                     FROM medical_records
                     WHERE visit_date >= date_trunc('$trunc', CURRENT_DATE) - interval '$back'
                     GROUP BY 1
                 ),
                 vis AS (
-                    SELECT date_trunc('$trunc', appointment_date) AS bucket, COUNT(*) AS value
+                    SELECT date_trunc('$trunc', appointment_date)::timestamp AS bucket, COUNT(*) AS value
                     FROM appointments
                     WHERE status <> 'Cancelled'
                       AND appointment_date >= date_trunc('$trunc', CURRENT_DATE) - interval '$back'
@@ -167,10 +167,10 @@ class AdminController {
                        COALESCE(rec.value, 0) AS records,
                        COALESCE(vis.value, 0) AS visits
                 FROM buckets b
-                LEFT JOIN rev ON rev.bucket = b.bucket
-                LEFT JOIN pat ON pat.bucket = b.bucket
-                LEFT JOIN rec ON rec.bucket = b.bucket
-                LEFT JOIN vis ON vis.bucket = b.bucket
+                LEFT JOIN rev ON rev.bucket = b.bucket::timestamp
+                LEFT JOIN pat ON pat.bucket = b.bucket::timestamp
+                LEFT JOIN rec ON rec.bucket = b.bucket::timestamp
+                LEFT JOIN vis ON vis.bucket = b.bucket::timestamp
                 ORDER BY b.bucket";
         $rows = $this->model()['db']->query($sql)->fetchAll(PDO::FETCH_ASSOC);
         header('Content-Type: application/json; charset=UTF-8');

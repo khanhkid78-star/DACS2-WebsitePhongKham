@@ -16,7 +16,7 @@
         </div>
     </div>
 </footer>
-<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-<script src="/public/js/site.js"></script>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js" defer></script>
+<script src="/public/js/site.js" defer></script>
 </body>
 </html>
