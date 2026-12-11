@@ -22,7 +22,7 @@ $selectedDoctor = isset($_GET['doctor_id']) ? (int) $_GET['doctor_id'] : 0;
                 </label>
                 <label>
                     Số điện thoại
-                    <input type="tel" name="phone" required>
+                    <input type="tel" name="phone" required pattern="\d{10}" maxlength="10">
                 </label>
             </div>
         <?php endif; ?>

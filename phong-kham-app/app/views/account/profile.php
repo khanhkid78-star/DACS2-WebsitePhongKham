@@ -42,11 +42,11 @@ if ($currentGender !== '' && !in_array($currentGender, $genders, true)) {
     </aside>
 
     <div class="profile-main">
-        <label>Họ tên <input type="text" name="full_name" value="<?php echo htmlspecialchars((string) ($profile['full_name'] ?? '')); ?>"></label>
+        <label>Họ tên <input type="text" name="full_name" required value="<?php echo htmlspecialchars((string) ($profile['full_name'] ?? '')); ?>"></label>
         <div class="form-row">
-            <label>Ngày sinh <input type="date" name="date_of_birth" value="<?php echo htmlspecialchars($dob); ?>"></label>
+            <label>Ngày sinh <input type="date" name="date_of_birth" required max="<?php echo date('Y-m-d'); ?>" value="<?php echo htmlspecialchars($dob); ?>"></label>
             <label>Giới tính
-                <select name="gender">
+                <select name="gender" required>
                     <?php foreach ($genders as $g): ?>
                         <option value="<?php echo htmlspecialchars($g); ?>" <?php echo $currentGender === $g ? 'selected' : ''; ?>><?php echo htmlspecialchars($g); ?></option>
                     <?php endforeach; ?>
@@ -54,23 +54,23 @@ if ($currentGender !== '' && !in_array($currentGender, $genders, true)) {
             </label>
         </div>
         <div class="form-row">
-            <label>Số điện thoại <input type="tel" name="phone" value="<?php echo htmlspecialchars((string) ($profile['phone'] ?? '')); ?>"></label>
-            <label>Email <input type="email" name="email" value="<?php echo htmlspecialchars((string) ($profile['email'] ?? '')); ?>"></label>
+            <label>Số điện thoại <input type="tel" name="phone" required pattern="\d{10}" maxlength="10" value="<?php echo htmlspecialchars((string) ($profile['phone'] ?? '')); ?>"></label>
+            <label>Email <input type="email" name="email" required value="<?php echo htmlspecialchars((string) ($profile['email'] ?? '')); ?>"></label>
         </div>
         <?php if ($accountKind === 'patient'): ?>
-            <label>Địa chỉ <input type="text" name="address" value="<?php echo htmlspecialchars((string) ($profile['address'] ?? '')); ?>"></label>
+            <label>Địa chỉ <input type="text" name="address" required value="<?php echo htmlspecialchars((string) ($profile['address'] ?? '')); ?>"></label>
             <div class="form-row">
-                <label>CCCD <input type="text" name="cccd" maxlength="12" value="<?php echo htmlspecialchars((string) ($profile['cccd'] ?? '')); ?>"></label>
-                <label>Số BHYT <input type="text" name="bhyt" maxlength="15" value="<?php echo htmlspecialchars((string) ($profile['bhyt'] ?? '')); ?>"></label>
+                <label>CCCD <input type="text" name="cccd" required inputmode="numeric" pattern="\d{12}" maxlength="12" value="<?php echo htmlspecialchars((string) ($profile['cccd'] ?? '')); ?>"></label>
+                <label>Số BHYT <input type="text" name="bhyt" required inputmode="numeric" pattern="\d{10,15}" maxlength="15" value="<?php echo htmlspecialchars((string) ($profile['bhyt'] ?? '')); ?>"></label>
             </div>
         <?php elseif ($accountKind === 'doctor' || $accountKind === 'nurse'): ?>
             <div class="form-row">
-                <label>Chuyên khoa <input type="text" name="specialty" value="<?php echo htmlspecialchars((string) ($profile['specialty'] ?? '')); ?>"></label>
-                <label>Bằng cấp <input type="text" name="degree" value="<?php echo htmlspecialchars((string) ($profile['degree'] ?? '')); ?>"></label>
+                <label>Chuyên khoa <input type="text" name="specialty" required value="<?php echo htmlspecialchars((string) ($profile['specialty'] ?? '')); ?>"></label>
+                <label>Bằng cấp <input type="text" name="degree" required value="<?php echo htmlspecialchars((string) ($profile['degree'] ?? '')); ?>"></label>
             </div>
         <?php else: ?>
-            <label>Địa chỉ <input type="text" name="address" value="<?php echo htmlspecialchars((string) ($profile['address'] ?? '')); ?>"></label>
-            <label>Ca làm <input type="text" name="shift" value="<?php echo htmlspecialchars((string) ($profile['shift'] ?? '')); ?>"></label>
+            <label>Địa chỉ <input type="text" name="address" required value="<?php echo htmlspecialchars((string) ($profile['address'] ?? '')); ?>"></label>
+            <label>Ca làm <input type="text" name="shift" required value="<?php echo htmlspecialchars((string) ($profile['shift'] ?? '')); ?>"></label>
         <?php endif; ?>
         <p><button class="btn-navy" type="submit">Lưu hồ sơ</button></p>
     </div>

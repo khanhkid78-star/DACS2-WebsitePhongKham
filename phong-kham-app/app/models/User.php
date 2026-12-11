@@ -328,6 +328,18 @@ class User {
         if ($kind === 'receptionist' && (trim($input['full_name'] ?? '') === '' || trim($input['phone'] ?? '') === '')) {
             return 'Điền đủ họ tên và số điện thoại.';
         }
+        
+        $phone = trim($input['phone'] ?? '');
+        $email = trim($input['email'] ?? '');
+        if (in_array($kind, array('patient', 'doctor', 'receptionist'), true) && !preg_match('/^\d{10}$/', $phone)) {
+            return 'Số điện thoại phải đúng 10 chữ số.';
+        }
+        if ($kind === 'nurse' && $phone !== '' && !preg_match('/^\d{10}$/', $phone)) {
+            return 'Số điện thoại phải đúng 10 chữ số.';
+        }
+        if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return 'Email không hợp lệ.';
+        }
         return '';
     }
 

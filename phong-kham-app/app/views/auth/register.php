@@ -64,7 +64,7 @@ require_once __DIR__ . '/../partials/navbar.php';
             </label>
             <label>
                 Số BHYT
-                <input type="text" name="bhyt" required maxlength="15" value="<?php echo htmlspecialchars($_POST['bhyt'] ?? ''); ?>">
+                <input type="text" name="bhyt" required inputmode="numeric" pattern="\d{10,15}" maxlength="15" value="<?php echo htmlspecialchars($_POST['bhyt'] ?? ''); ?>">
             </label>
         </div>
         <p>

@@ -15,7 +15,7 @@ $fields = array(
         array('name' => 'gender', 'label' => 'Giới tính', 'type' => 'select', 'options' => array('Nam', 'Nữ', 'Khác'), 'required' => true),
         array('name' => 'date_of_birth', 'label' => 'Ngày sinh', 'type' => 'date'),
         array('name' => 'specialty', 'label' => 'Chuyên khoa', 'type' => 'text', 'required' => true),
-        array('name' => 'phone', 'label' => 'Số điện thoại', 'type' => 'text', 'required' => true),
+        array('name' => 'phone', 'label' => 'Số điện thoại', 'type' => 'tel', 'required' => true, 'pattern' => '\d{10}', 'maxlength' => 10),
         array('name' => 'email', 'label' => 'Email', 'type' => 'email', 'required' => true),
         array('name' => 'degree', 'label' => 'Học vị', 'type' => 'text', 'required' => true),
     ),
@@ -24,7 +24,7 @@ $fields = array(
         array('name' => 'gender', 'label' => 'Giới tính', 'type' => 'select', 'options' => array('Nam', 'Nữ', 'Khác'), 'required' => true),
         array('name' => 'date_of_birth', 'label' => 'Ngày sinh', 'type' => 'date'),
         array('name' => 'specialty', 'label' => 'Chuyên khoa', 'type' => 'text'),
-        array('name' => 'phone', 'label' => 'Số điện thoại', 'type' => 'text'),
+        array('name' => 'phone', 'label' => 'Số điện thoại', 'type' => 'tel', 'required' => true, 'pattern' => '\d{10}', 'maxlength' => 10),
         array('name' => 'email', 'label' => 'Email', 'type' => 'email'),
         array('name' => 'degree', 'label' => 'Học vị', 'type' => 'text'),
     ),
@@ -32,7 +32,7 @@ $fields = array(
         array('name' => 'full_name', 'label' => 'Họ tên', 'type' => 'text', 'required' => true),
         array('name' => 'gender', 'label' => 'Giới tính', 'type' => 'select', 'options' => array('Nam', 'Nữ', 'Khác'), 'required' => true),
         array('name' => 'date_of_birth', 'label' => 'Ngày sinh', 'type' => 'date'),
-        array('name' => 'phone', 'label' => 'Số điện thoại', 'type' => 'text', 'required' => true),
+        array('name' => 'phone', 'label' => 'Số điện thoại', 'type' => 'tel', 'required' => true, 'pattern' => '\d{10}', 'maxlength' => 10),
         array('name' => 'email', 'label' => 'Email', 'type' => 'email'),
         array('name' => 'address', 'label' => 'Địa chỉ', 'type' => 'text'),
         array('name' => 'shift', 'label' => 'Ca làm', 'type' => 'text'),
@@ -42,11 +42,11 @@ $fields = array(
         array('name' => 'full_name', 'label' => 'Họ tên', 'type' => 'text', 'required' => true),
         array('name' => 'date_of_birth', 'label' => 'Ngày sinh', 'type' => 'date', 'required' => true),
         array('name' => 'gender', 'label' => 'Giới tính', 'type' => 'select', 'options' => array('Nam', 'Nữ', 'Khác'), 'required' => true),
-        array('name' => 'phone', 'label' => 'Số điện thoại', 'type' => 'text', 'required' => true),
+        array('name' => 'phone', 'label' => 'Số điện thoại', 'type' => 'tel', 'required' => true, 'pattern' => '\d{10}', 'maxlength' => 10),
         array('name' => 'email', 'label' => 'Email', 'type' => 'email', 'required' => true),
         array('name' => 'address', 'label' => 'Địa chỉ', 'type' => 'text', 'required' => true),
-        array('name' => 'cccd', 'label' => 'CCCD', 'type' => 'text', 'required' => true),
-        array('name' => 'bhyt', 'label' => 'Số BHYT', 'type' => 'text', 'required' => true),
+        array('name' => 'cccd', 'label' => 'CCCD', 'type' => 'text', 'required' => true, 'pattern' => '\d{12}', 'maxlength' => 12),
+        array('name' => 'bhyt', 'label' => 'Số BHYT', 'type' => 'text', 'required' => true, 'pattern' => '\d{10,15}', 'maxlength' => 15),
     ),
 );
 $labels = array(
@@ -166,7 +166,11 @@ $labels = array(
                             <?php endforeach; ?>
                         </select>
                     <?php else: ?>
-                        <input type="<?php echo $field['type']; ?>" name="<?php echo $field['name']; ?>" <?php echo !empty($field['required']) ? 'required' : ''; ?>>
+                        <input type="<?php echo $field['type']; ?>" name="<?php echo $field['name']; ?>"
+                            <?php echo !empty($field['required']) ? 'required' : ''; ?>
+                            <?php echo !empty($field['pattern']) ? 'pattern="' . htmlspecialchars($field['pattern']) . '"' : ''; ?>
+                            <?php echo !empty($field['maxlength']) ? 'maxlength="' . (int) $field['maxlength'] . '"' : ''; ?>
+                            <?php echo $field['type'] === 'date' ? 'max="' . date('Y-m-d') . '"' : ''; ?>>
                     <?php endif; ?>
                 </label>
             <?php endforeach; ?>

@@ -166,6 +166,12 @@ class Person {
         if ($data['gender'] !== '' && !in_array($data['gender'], array('Nam', 'Nữ', 'Khác'), true)) {
             return 'Giới tính không hợp lệ.';
         }
+        if (($data['phone'] ?? '') !== '' && !preg_match('/^\d{10}$/', $data['phone'])) {
+            return 'Số điện thoại phải đúng 10 chữ số.';
+        }
+        if (($data['email'] ?? '') !== '' && !filter_var($data['email'], FILTER_VALIDATE_EMAIL)) {
+            return 'Email không hợp lệ.';
+        }
         if ($kind === 'patient') {
             if (!preg_match('/^\d{10}$/', $data['phone'])) {
                 return 'Số điện thoại phải đúng 10 chữ số.';
