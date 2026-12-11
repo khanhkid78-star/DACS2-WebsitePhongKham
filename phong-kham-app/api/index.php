@@ -19,6 +19,12 @@ if ($path === '/photos/lobby.jpg' || $path === '/public/photos/lobby.jpg') {
     exit;
 }
 
+if ($path === '/photos/qr-bank.jpg' || $path === '/public/photos/qr-bank.jpg') {
+    header('Content-Type: image/jpeg');
+    readfile(__DIR__ . '/../public/photos/qr-bank.jpg');
+    exit;
+}
+
 require_once __DIR__ . '/../app/helpers/Auth.php';
 require_once __DIR__ . '/../app/controllers/AuthController.php';
 require_once __DIR__ . '/../app/controllers/BookingController.php';
