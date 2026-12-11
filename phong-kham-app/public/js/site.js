@@ -889,3 +889,57 @@ document.addEventListener("submit", function (event) {
             box.textContent = "Không gửi được. Thử lại.";
         });
 });
+
+document.addEventListener("keydown", function (event) {
+    var key = event.key;
+    if (key !== "ArrowUp" && key !== "ArrowDown" && key !== "ArrowLeft" && key !== "ArrowRight") return;
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    var from = event.target;
+    if (!from || !from.matches || !from.matches("input, select, textarea")) return;
+    if (from.disabled || from.readOnly || from.type === "hidden" || from.type === "file") return;
+
+    var textLike = /^(text|search|email|tel|url|password|number)$/.test(from.type) || from.tagName === "TEXTAREA";
+    if (textLike && (key === "ArrowLeft" || key === "ArrowRight")) {
+        var pos = from.selectionStart;
+        var end = from.selectionEnd;
+        if (pos !== end) return;
+        if (key === "ArrowLeft" && pos !== 0) return;
+        if (key === "ArrowRight" && pos !== (from.value || "").length) return;
+    }
+    if (from.tagName === "TEXTAREA" && (key === "ArrowUp" || key === "ArrowDown")) {
+        var atFirst = from.selectionStart === 0;
+        var atLast = from.selectionStart === (from.value || "").length;
+        if (key === "ArrowUp" && !atFirst) return;
+        if (key === "ArrowDown" && !atLast) return;
+    }
+
+    var box = from.getBoundingClientRect();
+    var ax = box.left + box.width / 2;
+    var ay = box.top + box.height / 2;
+    var best = null;
+    var bestScore = Infinity;
+    document.querySelectorAll("input, select, textarea").forEach(function (el) {
+        if (el === from || el.disabled || el.type === "hidden" || el.type === "file") return;
+        var r = el.getBoundingClientRect();
+        if (r.width < 1 || r.height < 1) return;
+        var dx = (r.left + r.width / 2) - ax;
+        var dy = (r.top + r.height / 2) - ay;
+        if (key === "ArrowRight" && dx < 12) return;
+        if (key === "ArrowLeft" && dx > -12) return;
+        if (key === "ArrowDown" && dy < 8) return;
+        if (key === "ArrowUp" && dy > -8) return;
+        var primary = (key === "ArrowLeft" || key === "ArrowRight") ? Math.abs(dx) : Math.abs(dy);
+        var cross = (key === "ArrowLeft" || key === "ArrowRight") ? Math.abs(dy) : Math.abs(dx);
+        if ((key === "ArrowLeft" || key === "ArrowRight") && cross > box.height + 30) return;
+        if ((key === "ArrowUp" || key === "ArrowDown") && cross > box.width * 0.75) return;
+        var score = primary + cross * 1.4;
+        if (score < bestScore) {
+            bestScore = score;
+            best = el;
+        }
+    });
+    if (!best) return;
+    event.preventDefault();
+    best.focus();
+    if (best.select && /^(text|search|email|tel|url|password)$/.test(best.type)) best.select();
+});

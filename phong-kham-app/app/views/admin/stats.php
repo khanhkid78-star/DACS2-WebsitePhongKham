@@ -30,35 +30,68 @@ require_once __DIR__ . '/../partials/navbar.php';
     <div class="card"><h3>Lượt khám</h3><canvas id="chart-visits"></canvas></div>
 </div>
 
-<link rel="preconnect" href="https://cdn.jsdelivr.net">
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script>
-var statCharts = {};
-function paintStats(grain) {
-    jQuery.getJSON('/index.php?action=admin_stats_data&grain=' + grain, function (data) {
-        Object.keys(statCharts).forEach(function (key) { statCharts[key].destroy(); });
-        function bar(id, label, values, color) {
-            statCharts[id] = new Chart(document.getElementById(id), {
-                type: id === 'chart-revenue' ? 'line' : 'bar',
-                data: { labels: data.labels, datasets: [{ label: label, data: values, borderColor: color, backgroundColor: color }] },
-                options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
-            });
+window.__statCache = {};
+(function () {
+    ["month", "quarter"].forEach(function (grain) {
+        var saved = sessionStorage.getItem("pk-stats-" + grain);
+        if (saved) {
+            try { window.__statCache[grain] = JSON.parse(saved); } catch (e) {}
         }
-        bar('chart-revenue', 'Đã thu', data.revenue, '#0a3a6b');
-        bar('chart-patients', 'Bệnh nhân mới', data.patients, '#c24e12');
-        bar('chart-records', 'Bệnh án', data.records, '#1e5b32');
-        bar('chart-visits', 'Lượt khám', data.visits, '#5c7ea3');
+        fetch("/index.php?action=admin_stats_data&grain=" + grain, { credentials: "same-origin" })
+            .then(function (res) { return res.json(); })
+            .then(function (data) {
+                window.__statCache[grain] = data;
+                try { sessionStorage.setItem("pk-stats-" + grain, JSON.stringify(data)); } catch (e) {}
+                if (window.__statGrain === grain && window.__drawStats) window.__drawStats(data);
+            });
     });
-}
-document.querySelectorAll('[data-grain]').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-        document.querySelectorAll('[data-grain]').forEach(function (other) {
-            other.className = other === btn ? 'btn-navy' : 'btn-ghost';
+})();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+<script defer>
+var statCharts = {};
+window.__statGrain = "month";
+window.__drawStats = function (data) {
+    if (!window.Chart || !data) return;
+    function one(id, label, values, color) {
+        var canvas = document.getElementById(id);
+        var chart = statCharts[id];
+        if (chart) {
+            chart.data.labels = data.labels;
+            chart.data.datasets[0].data = values;
+            chart.update("none");
+            return;
+        }
+        statCharts[id] = new Chart(canvas, {
+            type: id === "chart-revenue" ? "line" : "bar",
+            data: { labels: data.labels, datasets: [{ label: label, data: values, borderColor: color, backgroundColor: color, borderWidth: 2, pointRadius: 2 }] },
+            options: {
+                animation: false,
+                responsive: true,
+                maintainAspectRatio: false,
+                devicePixelRatio: 1,
+                plugins: { legend: { display: false }, decimation: { enabled: true } },
+                scales: { y: { beginAtZero: true } }
+            }
         });
-        paintStats(btn.getAttribute('data-grain'));
+    }
+    one("chart-revenue", "Đã thu", data.revenue, "#0a3a6b");
+    one("chart-patients", "Bệnh nhân mới", data.patients, "#c24e12");
+    one("chart-records", "Bệnh án", data.records, "#1e5b32");
+    one("chart-visits", "Lượt khám", data.visits, "#5c7ea3");
+};
+document.querySelectorAll("[data-grain]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+        var grain = btn.getAttribute("data-grain");
+        window.__statGrain = grain;
+        document.querySelectorAll("[data-grain]").forEach(function (other) {
+            other.className = other === btn ? "btn-navy" : "btn-ghost";
+        });
+        if (window.__statCache[grain]) window.__drawStats(window.__statCache[grain]);
     });
 });
-paintStats('month');
+if (window.__statCache.month) window.__drawStats(window.__statCache.month);
 </script>
 
 <?php require_once __DIR__ . '/../partials/footer.php'; ?>
