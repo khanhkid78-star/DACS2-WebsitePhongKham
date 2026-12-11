@@ -1455,8 +1455,9 @@ form.profile-sheet {
 }
 .account-card {
     clear: both;
-    width: 100%;
+    width: auto;
     max-width: none;
+    box-sizing: border-box;
     margin-top: 12px;
 }
 .account-actions {

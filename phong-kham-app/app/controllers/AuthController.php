@@ -33,11 +33,17 @@ class AuthController {
             $user = $userModel->findByUsername($username);
 
             if ($user) {
-                // Kiểm tra mật khẩu (hỗ trợ cả mật khẩu đã băm bCrypt và mã chưa băm)
                 $hash = (string) ($user['password'] ?? '');
-                $passwordMatch = ($hash !== '' && password_verify($password, $hash)) || $password === $hash;
+                $info = password_get_info($hash);
+                $isBcrypt = (($info['algo'] ?? 0) === PASSWORD_BCRYPT);
+                $passwordMatch = $isBcrypt
+                    ? password_verify($password, $hash)
+                    : ($hash !== '' && $password === $hash);
 
                 if ($passwordMatch) {
+                    if (!$isBcrypt) {
+                        $userModel->savePasswordHash((int) $user['user_id'], $password);
+                    }
                     Auth::startSession();
                     $_SESSION['user_id'] = $user['user_id'];
                     $_SESSION['username'] = $user['username'];
@@ -46,7 +52,7 @@ class AuthController {
                     $_SESSION['nurse_id'] = $user['nurse_id'];
                     $_SESSION['receptionist_id'] = $user['receptionist_id'];
                     $_SESSION['patient_id'] = $user['patient_id'];
-                    
+
                     Auth::remember();
                     $target = $this->afterLoginUrl($user['role'], $next, $doctor_id);
                     $tab = Auth::currentTab();

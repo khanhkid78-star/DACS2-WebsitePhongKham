@@ -436,5 +436,15 @@ class User {
             return 'Không xóa được tài khoản.';
         }
     }
+
+    public function savePasswordHash($userId, $plain) {
+        $stmt = $this->conn->prepare(
+            "UPDATE users SET password = :password WHERE user_id = :id"
+        );
+        $stmt->execute(array(
+            ':password' => password_hash($plain, PASSWORD_BCRYPT),
+            ':id' => (int) $userId,
+        ));
+    }
 }
 ?>
