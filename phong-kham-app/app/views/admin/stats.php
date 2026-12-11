@@ -24,34 +24,34 @@ require_once __DIR__ . '/../partials/navbar.php';
 </div>
 
 <div class="chart-grid">
-    <div class="card"><h3>Doanh thu đã thu</h3><canvas id="chart-revenue"></canvas></div>
-    <div class="card"><h3>Bệnh nhân mới</h3><canvas id="chart-patients"></canvas></div>
-    <div class="card"><h3>Hồ sơ bệnh án</h3><canvas id="chart-records"></canvas></div>
-    <div class="card"><h3>Lượt khám</h3><canvas id="chart-visits"></canvas></div>
+    <div class="card"><h3>Doanh thu đã thu</h3><div class="chart-box"><canvas id="chart-revenue"></canvas></div></div>
+    <div class="card"><h3>Bệnh nhân mới</h3><div class="chart-box"><canvas id="chart-patients"></canvas></div></div>
+    <div class="card"><h3>Hồ sơ bệnh án</h3><div class="chart-box"><canvas id="chart-records"></canvas></div></div>
+    <div class="card"><h3>Lượt khám</h3><div class="chart-box"><canvas id="chart-visits"></canvas></div></div>
 </div>
 
 <script>
 window.__statCache = {};
-(function () {
-    ["month", "quarter"].forEach(function (grain) {
-        var saved = sessionStorage.getItem("pk-stats-" + grain);
-        if (saved) {
-            try { window.__statCache[grain] = JSON.parse(saved); } catch (e) {}
-        }
-        fetch("/index.php?action=admin_stats_data&grain=" + grain, { credentials: "same-origin" })
-            .then(function (res) { return res.json(); })
-            .then(function (data) {
-                window.__statCache[grain] = data;
-                try { sessionStorage.setItem("pk-stats-" + grain, JSON.stringify(data)); } catch (e) {}
-                if (window.__statGrain === grain && window.__drawStats) window.__drawStats(data);
-            });
-    });
-})();
+window.__statGrain = "month";
+function loadGrain(grain) {
+    var saved = sessionStorage.getItem("pk-stats-" + grain);
+    if (saved) {
+        try { window.__statCache[grain] = JSON.parse(saved); } catch (e) {}
+        if (window.__statGrain === grain && window.__drawStats) window.__drawStats(window.__statCache[grain]);
+    }
+    fetch("/index.php?action=admin_stats_data&grain=" + grain, { credentials: "same-origin" })
+        .then(function (res) { return res.json(); })
+        .then(function (data) {
+            window.__statCache[grain] = data;
+            try { sessionStorage.setItem("pk-stats-" + grain, JSON.stringify(data)); } catch (e) {}
+            if (window.__statGrain === grain && window.__drawStats) window.__drawStats(data);
+        });
+}
+loadGrain("month");
 </script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
 <script defer>
 var statCharts = {};
-window.__statGrain = "month";
 window.__drawStats = function (data) {
     if (!window.Chart || !data) return;
     function one(id, label, values, color) {
@@ -71,8 +71,18 @@ window.__drawStats = function (data) {
                 responsive: true,
                 maintainAspectRatio: false,
                 devicePixelRatio: 1,
-                plugins: { legend: { display: false }, decimation: { enabled: true } },
-                scales: { y: { beginAtZero: true } }
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            maxTicksLimit: 6,
+                            callback: function (v) {
+                                return id === "chart-revenue" ? Number(v).toLocaleString("vi-VN") : v;
+                            }
+                        }
+                    }
+                }
             }
         });
     }
@@ -88,10 +98,9 @@ document.querySelectorAll("[data-grain]").forEach(function (btn) {
         document.querySelectorAll("[data-grain]").forEach(function (other) {
             other.className = other === btn ? "btn-navy" : "btn-ghost";
         });
-        if (window.__statCache[grain]) window.__drawStats(window.__statCache[grain]);
+        loadGrain(grain);
     });
 });
-if (window.__statCache.month) window.__drawStats(window.__statCache.month);
 </script>
 
 <?php require_once __DIR__ . '/../partials/footer.php'; ?>
