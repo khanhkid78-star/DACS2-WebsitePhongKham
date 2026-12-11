@@ -366,7 +366,7 @@ if (window.jQuery) {
                     html += "<form action=\"/index.php?action=submit_proof\" method=\"POST\" enctype=\"multipart/form-data\">";
                     html += "<input type=\"hidden\" name=\"invoice_id\" value=\"" + esc(String(d.invoice_id)) + "\">";
                     html += "<div class=\"pay-block\"><p class=\"pay-title\"><strong>Chuyển khoản</strong></p>";
-                    html += "<img class=\"pay-qr\" alt=\"QR chuyển khoản\" src=\"/public/photos/qr-bank.png\"></div>";
+                    html += "<img class=\"pay-qr\" alt=\"QR chuyển khoản\" src=\"/public/photos/qr-bank.jpeg\"></div>";
                     html += "<label>Ảnh minh chứng <input type=\"file\" id=\"proof-file\" name=\"proof\" accept=\"image/jpeg,image/png,image/webp\" required></label>";
                     html += "<div class=\"shot proof-shot is-hidden\" id=\"proof-shot\">";
                     html += "<img id=\"proof-preview\" class=\"proof-preview\" alt=\"Minh chứng\">";
