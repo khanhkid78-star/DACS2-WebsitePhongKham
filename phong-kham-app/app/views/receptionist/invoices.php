@@ -5,41 +5,6 @@ require_once __DIR__ . '/../partials/header.php';
 require_once __DIR__ . '/../partials/navbar.php';
 ?>
 
-<h2>Lập hóa đơn</h2>
-<?php if (empty($billable)): ?>
-    <p class="lead">Không có bệnh án nào chưa lập hóa đơn.</p>
-<?php else: ?>
-    <form class="card form-narrow" action="/index.php?action=create_invoice" method="POST">
-        <label>
-            Bệnh án
-            <select name="record_id" id="bill-record" required>
-                <option value="">Chọn bệnh án</option>
-                <?php foreach ($billable as $row): ?>
-                    <option value="<?php echo (int) $row['record_id']; ?>">
-                        #<?php echo (int) $row['record_id']; ?>
-                        — <?php echo htmlspecialchars((string) $row['patient_name']); ?>
-                        — BS. <?php echo htmlspecialchars((string) $row['doctor_name']); ?>
-                    </option>
-                <?php endforeach; ?>
-            </select>
-        </label>
-        <div id="bill-preview" class="lead">Chọn bệnh án để xem người khám, chẩn đoán và đơn thuốc.</div>
-        <label>
-            Tổng tiền
-            <input type="text" id="bill-total" value="" readonly>
-        </label>
-        <label>
-            Phương thức
-            <select name="payment_method" required>
-                <option value="Tiền mặt">Tiền mặt</option>
-                <option value="Chuyển khoản">Chuyển khoản</option>
-                <option value="Thẻ">Thẻ</option>
-            </select>
-        </label>
-        <p><button class="btn-navy" type="submit">Lập hóa đơn</button></p>
-    </form>
-<?php endif; ?>
-
 <form class="filters" data-range="#invoice-body">
     <label>Tìm kiếm
         <input type="search" data-q placeholder="Bệnh nhân, mã hoặc tổng tiền">

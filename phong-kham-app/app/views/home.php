@@ -50,7 +50,7 @@ $prices = array(
                 <a class="btn-navy" href="/index.php?action=nurse_medicines">Mở kho thuốc</a>
             </div>
         <?php elseif ($role === 'receptionist'): ?>
-            <p class="lead">Bạn duyệt lịch, đánh dấu đã khám và lập hóa đơn. Bệnh nhân tự đặt sau khi đăng nhập.</p>
+            <p class="lead">Bạn duyệt lịch và đánh dấu đã khám. Hóa đơn tự tạo khi bác sĩ lưu bệnh án.</p>
             <div class="actions">
                 <a class="btn-navy" href="/index.php?action=receptionist_appointments">Duyệt lịch hẹn</a>
                 <a class="btn-ghost" href="/index.php?action=invoices">Hóa đơn</a>
@@ -211,7 +211,7 @@ document.addEventListener("DOMContentLoaded", function () {
         <article>
             <p class="step-no">03</p>
             <h2>Đến đúng giờ</h2>
-            <p>Bác sĩ ghi bệnh án, y tá đối chiếu thuốc, lễ tân lập hóa đơn.</p>
+            <p>Bác sĩ ghi bệnh án, y tá đối chiếu thuốc, hóa đơn tự tạo.</p>
         </article>
     </div>
 </section>

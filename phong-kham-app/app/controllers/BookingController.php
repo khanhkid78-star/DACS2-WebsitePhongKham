@@ -39,6 +39,12 @@ class BookingController {
         $doctor_id = (int) ($_POST['doctor_id'] ?? 0);
         $appointment_date = trim($_POST['appointment_date'] ?? '');
         $note = trim($_POST['note'] ?? '');
+        $payment_method = trim($_POST['payment_method'] ?? '');
+
+        if (!in_array($payment_method, array('Tiền mặt', 'Chuyển khoản', 'Thẻ'), true)) {
+            echo 'Chọn phương thức thanh toán.';
+            return;
+        }
 
         if ($patient_id < 1) {
             echo 'Tài khoản chưa gắn hồ sơ bệnh nhân.';
@@ -49,7 +55,7 @@ class BookingController {
             return;
         }
 
-        if ($this->appointmentModel->create($patient_id, $doctor_id, $appointment_date, $note)) {
+        if ($this->appointmentModel->create($patient_id, $doctor_id, $appointment_date, $note, $payment_method)) {
 
             $who = $this->db->prepare("SELECT p.full_name AS patient_name, d.full_name AS doctor_name FROM patients p, doctors d WHERE p.patient_id = :p AND d.doctor_id = :d");
             $who->execute(array(':p' => $patient_id, ':d' => $doctor_id));

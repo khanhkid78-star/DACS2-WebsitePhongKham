@@ -8,17 +8,19 @@ class Appointment {
     }
 
     // Tạo lịch hẹn mới (Trạng thái mặc định: Pending)
-    public function create($patient_id, $doctor_id, $appointment_date, $note) {
-        $query = "INSERT INTO " . $this->table_name . " 
-                  (patient_id, doctor_id, appointment_date, status, note) 
-                  VALUES (:patient_id, :doctor_id, :appointment_date, 'Pending', :note)";
+    public function create($patient_id, $doctor_id, $appointment_date, $note, $payment_method) {
+        $query = "INSERT INTO " . $this->table_name . "
+                (patient_id, doctor_id, appointment_date, status, note, payment_method)
+                VALUES (:patient_id, :doctor_id, :appointment_date, 'Pending', :note, :payment_method)";
+
         $stmt = $this->conn->prepare($query);
 
         $stmt->bindParam(":patient_id", $patient_id);
         $stmt->bindParam(":doctor_id", $doctor_id);
         $stmt->bindParam(":appointment_date", $appointment_date);
         $stmt->bindParam(":note", $note);
-
+        $stmt->bindParam(":payment_method", $payment_method);
+        
         return $stmt->execute();
     }
 

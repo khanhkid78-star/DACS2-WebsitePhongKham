@@ -12,7 +12,6 @@ class InvoiceController {
         Auth::checkRole(array('receptionist', 'admin'));
         $model = $this->model();
         $invoices = $model->getAllWithPatient();
-        $billable = $model->recordsWithoutInvoice();
         require_once __DIR__ . '/../views/receptionist/invoices.php';
     }
 

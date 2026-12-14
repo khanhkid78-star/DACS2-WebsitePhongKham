@@ -161,9 +161,6 @@ switch ($action) {
     case 'delete_medicine':
         (new MedicineController())->delete();
         break;
-    case 'create_invoice':
-        (new InvoiceController())->create();
-        break;
     case 'invoice_preview':
         (new InvoiceController())->preview();
         break;

@@ -48,7 +48,16 @@ $selectedDoctor = isset($_GET['doctor_id']) ? (int) $_GET['doctor_id'] : 0;
             <input type="datetime-local" name="appointment_date" required>
         </label>
         <p class="lead">Thứ 2 – thứ 7: 7:00–17:00. Chủ nhật: 7:00–11:00.</p>
-
+        
+        <label>
+            Phương thức thanh toán
+            <select name="payment_method" required>
+                <option value="Tiền mặt">Tiền mặt</option>
+                <option value="Chuyển khoản">Chuyển khoản</option>
+                <option value="Thẻ">Thẻ</option>
+            </select>
+        </label>
+        
         <label>
             Lý do khám / triệu chứng
             <textarea
