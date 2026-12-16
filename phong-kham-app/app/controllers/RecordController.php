@@ -193,8 +193,8 @@ class RecordController {
             } else {
                 Auth::flash('Lịch này đã có bệnh án.');
             }
-        } catch (Exception $e) {
-            Auth::flash('Không lưu được bệnh án.');
+        } catch (Throwable $e) {
+            Auth::flash('Không lưu được bệnh án: ' . $e->getMessage());
         }
         $target = '/index.php?action=doctor_records';
         $tab = Auth::currentTab();

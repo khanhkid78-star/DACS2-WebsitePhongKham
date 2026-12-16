@@ -234,12 +234,12 @@ class MedicalRecord {
         $this->conn->prepare("DELETE FROM record_services WHERE record_id = :id")->execute(array(':id' => $recordId));
         $insert = $this->conn->prepare(
             "INSERT INTO record_services (record_id, service_id, service_name, price)
-             SELECT :record_id, s.service_id, s.name, s.price
-             FROM services s
-             JOIN specialties sp ON sp.specialty_id = s.specialty_id
-            JOIN doctors d ON d.doctor_id = :doctor_id
+            SELECT CAST(:record_id AS integer), s.service_id, s.name, s.price
+            FROM services s
+            JOIN specialties sp ON sp.specialty_id = s.specialty_id
+            JOIN doctors d ON d.doctor_id = CAST(:doctor_id AS integer)
                 AND lower(btrim(d.specialty)) = lower(btrim(sp.name))
-             WHERE s.service_id = :service_id"
+            WHERE s.service_id = CAST(:service_id AS integer)"
         );
         foreach ($serviceIds as $serviceId) {
             $insert->execute(array(
