@@ -87,8 +87,8 @@ class RecordController {
             if (!$touched) {
                 continue;
             }
-            if ($line['medicine_id'] < 1 || $line['quantity'] < 1 || $line['dosage'] === '' || $line['usage'] === '') {
-                Auth::flash('Mỗi dòng thuốc cần đủ thuốc, số lượng, liều và cách dùng.');
+            if ($line['medicine_id'] < 1 || $line['quantity'] < 1) {
+                Auth::flash('Mỗi dòng thuốc cần chọn thuốc và số lượng.');
                 header('Location: /index.php?action=doctor_records');
                 exit();
             }
@@ -233,8 +233,8 @@ class RecordController {
             if (!$touched) {
                 continue;
             }
-            if ($line['medicine_id'] < 1 || $line['quantity'] < 1 || $line['dosage'] === '' || $line['usage'] === '') {
-                Auth::flash('Mỗi dòng thuốc cần đủ thuốc, số lượng, liều và cách dùng.');
+            if ($line['medicine_id'] < 1 || $line['quantity'] < 1) {
+                Auth::flash('Mỗi dòng thuốc cần chọn thuốc và số lượng.');
                 header('Location: /index.php?action=doctor_records');
                 exit();
             }
