@@ -131,8 +131,8 @@ class Invoice {
         $meds->execute(array(':id' => $record_id));
         $lines = $meds->fetchAll(PDO::FETCH_ASSOC);
 
-        $this->conn->beginTransaction();
         try {
+            $this->conn->beginTransaction();
             $insert = $this->conn->prepare(
                 "INSERT INTO invoices
                     (patient_id, record_id, total_amount, payment_method, status)

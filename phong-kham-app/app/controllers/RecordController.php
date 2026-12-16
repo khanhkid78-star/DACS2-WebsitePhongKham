@@ -123,29 +123,29 @@ class RecordController {
                 );
 
 
-                $payStmt = $db->prepare("SELECT payment_method FROM appointments WHERE appointment_id = :id");
-                $payStmt->execute(array(':id' => (int) $appointment['appointment_id']));
-                $method = (string) $payStmt->fetchColumn();
-
-                if (!in_array($method, array('Tiền mặt', 'Chuyển khoản', 'Thẻ'), true)) {
-                    $method = 'Tiền mặt';
-                }
-                
-                require_once __DIR__ . '/../models/Invoice.php';
-                (new Invoice($db))->createFromRecord($recordId, $method);
-                $inv = $db->prepare("SELECT invoice_id, total_amount, payment_method FROM invoices WHERE record_id = :id ORDER BY invoice_id DESC LIMIT 1");
-                $inv->execute(array(':id' => $recordId));
-                $bill = $inv->fetch(PDO::FETCH_ASSOC);
-                
-                if ($bill) {
-                    Notify::send(
-                        $db,
-                        'patient',
-                        (int) $appointment['patient_id'],
-                        'Có hóa đơn cần thanh toán',
-                        'Hóa đơn #' . (int) $bill['invoice_id'] . ' tổng ' . number_format((float) $bill['total_amount'], 0, ',', '.') . ' đ, thanh toán bằng ' . $bill['payment_method'] . '.',
-                        '/index.php?action=my_appointments#hoa-don'
-                    );
+                try {
+                    $payStmt = $db->prepare("SELECT payment_method FROM appointments WHERE appointment_id = :id");
+                    $payStmt->execute(array(':id' => (int) $appointment['appointment_id']));
+                    $method = (string) $payStmt->fetchColumn();
+                    if (!in_array($method, array('Tiền mặt', 'Chuyển khoản', 'Thẻ'), true)) {
+                        $method = 'Tiền mặt';
+                    }
+                    require_once __DIR__ . '/../models/Invoice.php';
+                    (new Invoice($db))->createFromRecord($recordId, $method);
+                    $inv = $db->prepare("SELECT invoice_id, total_amount, payment_method FROM invoices WHERE record_id = :id ORDER BY invoice_id DESC LIMIT 1");
+                    $inv->execute(array(':id' => $recordId));
+                    $bill = $inv->fetch(PDO::FETCH_ASSOC);
+                    if ($bill) {
+                        Notify::send(
+                            $db,
+                            'patient',
+                            (int) $appointment['patient_id'],
+                            'Có hóa đơn cần thanh toán',
+                            'Hóa đơn #' . (int) $bill['invoice_id'] . ' tổng ' . number_format((float) $bill['total_amount'], 0, ',', '.') . ' đ, thanh toán bằng ' . $bill['payment_method'] . '.',
+                            '/index.php?action=my_appointments#hoa-don'
+                        );
+                    }
+                } catch (Exception $e) {
                 }
 
 
