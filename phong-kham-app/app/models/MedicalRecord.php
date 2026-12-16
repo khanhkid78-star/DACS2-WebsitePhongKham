@@ -190,15 +190,15 @@ class MedicalRecord {
 
             if (!empty($lines)) {
                 $prescription = $this->conn->prepare(
-                    "INSERT INTO prescriptions (record_id) VALUES (:record_id) RETURNING prescription_id"
+                    "INSERT INTO prescriptions (record_id) VALUES (CAST(:record_id AS integer))"
                 );
                 $prescription->execute(array(':record_id' => $record_id));
-                $prescription_id = (int) $prescription->fetchColumn();
+                $prescription_id = (int) $this->conn->lastInsertId('prescriptions_prescription_id_seq');
                 $detail = $this->conn->prepare(
                     "INSERT INTO prescription_details
                         (prescription_id, medicine_id, quantity, dosage, usage_instructions)
                     VALUES
-                        (:prescription_id, :medicine_id, :quantity, :dosage, :usage)"
+                        (CAST(:prescription_id AS integer), CAST(:medicine_id AS integer), CAST(:quantity AS integer), :dosage, :usage)"
                 );
                 foreach ($lines as $line) {
                     $detail->execute(array(
@@ -286,16 +286,15 @@ class MedicalRecord {
 
             if (!empty($lines)) {
                 $prescription = $this->conn->prepare(
-                    "INSERT INTO prescriptions (record_id) VALUES (:record_id) RETURNING prescription_id"
+                    "INSERT INTO prescriptions (record_id) VALUES (CAST(:record_id AS integer))"
                 );
                 $prescription->execute(array(':record_id' => $record_id));
-                $prescription_id = (int) $prescription->fetchColumn();
-
+                $prescription_id = (int) $this->conn->lastInsertId('prescriptions_prescription_id_seq');
                 $detail = $this->conn->prepare(
                     "INSERT INTO prescription_details
                         (prescription_id, medicine_id, quantity, dosage, usage_instructions)
-                     VALUES
-                        (:prescription_id, :medicine_id, :quantity, :dosage, :usage)"
+                    VALUES
+                        (CAST(:prescription_id AS integer), CAST(:medicine_id AS integer), CAST(:quantity AS integer), :dosage, :usage)"
                 );
                 foreach ($lines as $line) {
                     $detail->execute(array(
