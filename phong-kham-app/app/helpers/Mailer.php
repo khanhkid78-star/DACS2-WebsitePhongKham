@@ -2,8 +2,16 @@
 require_once __DIR__ . '/../config/mail.php';
 
 class Mailer {
+    public static $lastError = '';
+
+    public static function lastError() {
+        return self::$lastError;
+    }
+
     public static function send($to, $subject, $text) {
         $to = trim((string) $to);
+        $pass = str_replace(' ', '', MailConfig::PASS);
+        self::$lastError = '';
         if (MailConfig::USER === '' || MailConfig::PASS === '' || !filter_var($to, FILTER_VALIDATE_EMAIL)) {
             return false;
         }
@@ -24,7 +32,9 @@ class Mailer {
                 STREAM_CLIENT_CONNECT,
                 $context
             );
+
             if (!$socket) {
+                self::$lastError = $errstr !== '' ? $errstr : 'Không nối được SMTP.';
                 return false;
             }
             stream_set_timeout($socket, 4);
@@ -32,7 +42,7 @@ class Mailer {
             self::cmd($socket, 'EHLO hungdinh.local', '250');
             self::cmd($socket, 'AUTH LOGIN', '334');
             self::cmd($socket, base64_encode(MailConfig::USER), '334');
-            self::cmd($socket, base64_encode(MailConfig::PASS), '235');
+            self::cmd($socket, base64_encode($pass), '235');
             self::cmd($socket, 'MAIL FROM:<' . $from . '>', '250');
             self::cmd($socket, 'RCPT TO:<' . $to . '>', '250');
             self::cmd($socket, 'DATA', '354');
@@ -61,6 +71,7 @@ class Mailer {
             if (is_resource($socket)) {
                 fclose($socket);
             }
+            self::$lastError = $e->getMessage();
             return false;
         }
     }

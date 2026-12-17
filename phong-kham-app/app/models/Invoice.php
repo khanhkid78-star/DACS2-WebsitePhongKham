@@ -254,6 +254,21 @@ class Invoice {
         return $stmt->rowCount() > 0;
     }
 
+    public function clearProof($invoice_id, $patient_id) {
+        $stmt = $this->conn->prepare(
+            "UPDATE invoices
+             SET proof = NULL
+             WHERE invoice_id = :id
+               AND patient_id = :patient_id
+               AND status <> 'Paid'"
+        );
+        $stmt->execute(array(
+            ':id' => (int) $invoice_id,
+            ':patient_id' => (int) $patient_id,
+        ));
+        return $stmt->rowCount() > 0;
+    }
+
     public function readProof($invoice_id, $patient_id = null) {
         $sql = "SELECT proof FROM invoices WHERE invoice_id = :id";
         $params = array(':id' => (int) $invoice_id);

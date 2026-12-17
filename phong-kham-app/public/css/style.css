@@ -1630,3 +1630,13 @@ form.profile-sheet {
     width: 100% !important;
     height: 100% !important;
 }
+
+.proof-shot,
+.proof-center .proof-preview {
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.proof-center {
+    text-align: center;
+}

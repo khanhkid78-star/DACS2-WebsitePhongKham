@@ -43,9 +43,6 @@ try {
         $sweepMails = (new Appointment($sweepDb))->sweep();
         if ($sweepMails) {
             register_shutdown_function(function () use ($sweepDb, $sweepMails) {
-                if (function_exists('fastcgi_finish_request')) {
-                    @fastcgi_finish_request();
-                }
                 require_once __DIR__ . '/../app/helpers/Notify.php';
                 foreach ($sweepMails as $mail) {
                     Notify::mailPatient($sweepDb, $mail['patient_id'], $mail['subject'], $mail['letter']);
@@ -172,6 +169,9 @@ switch ($action) {
         break;
     case 'submit_proof':
         (new InvoiceController())->submitProof();
+        break;
+    case 'clear_proof':
+        (new InvoiceController())->clearProof();
         break;
     case 'invoice_proof':
         (new InvoiceController())->proof();

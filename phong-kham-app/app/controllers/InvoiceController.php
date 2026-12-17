@@ -83,13 +83,11 @@ class InvoiceController {
         if ($tab !== '') {
             $target .= '&tab=' . urlencode($tab);
         }
-        header('Location: ' . $target);
-        if ($emailLetter !== '' && function_exists('fastcgi_finish_request')) {
-            fastcgi_finish_request();
-        }
+        
         if ($emailLetter !== '') {
             Notify::mailPatient($db, $mailPatientId, $emailSubject, $emailLetter);
         }
+        header('Location: ' . $target);
         exit();
     }
 
@@ -184,11 +182,51 @@ class InvoiceController {
         }
         if ($patientId < 1 || $invoiceId < 1 || $proof === '') {
             Auth::flash('Chọn ảnh minh chứng JPG, PNG hoặc WEBP, nhỏ hơn 2MB.');
+
         } elseif ($this->model()->saveProof($invoiceId, $patientId, $proof)) {
+            $db = (new Database())->getConnection();
+            require_once __DIR__ . '/../helpers/Notify.php';
+            $info = $db->prepare(
+                "SELECT i.total_amount, p.full_name
+                 FROM invoices i
+                 JOIN patients p ON p.patient_id = i.patient_id
+                 WHERE i.invoice_id = :id"
+            );
+            $info->execute(array(':id' => $invoiceId));
+            $who = $info->fetch(PDO::FETCH_ASSOC);
+            $name = $who['full_name'] ?? 'quý khách';
+            Notify::send(
+                $db,
+                'receptionists',
+                0,
+                'Bệnh nhân đã gửi minh chứng',
+                $name . ' đã gửi ảnh chuyển khoản cho hóa đơn #' . $invoiceId . '.',
+                '/index.php?action=invoices'
+            );
+            Notify::mailPatient(
+                $db,
+                $patientId,
+                'Đã nhận minh chứng hóa đơn #' . $invoiceId . ' - Phòng Khám Hưng Định',
+                "Kính gửi " . $name . ",\n\n"
+                . "Phòng khám đã nhận ảnh minh chứng của hóa đơn #" . $invoiceId . ".\n"
+                . "Lễ tân sẽ xác nhận đã thu. Hotline: 0931 999 309.\n\n"
+                . "Trân trọng,\nPhòng Khám Đa Khoa Hưng Định"
+            );
             Auth::flash('Đã gửi minh chứng. Lễ tân sẽ xác nhận đã thu.', true);
         } else {
             Auth::flash('Không gửi được. Hóa đơn đã thu hoặc không phải của bạn.');
         }
+        header('Location: /index.php?action=my_appointments#hoa-don');
+        exit();
+    }
+
+    public function clearProof() {
+        Auth::checkRole(array('patient'));
+        $ok = $this->model()->clearProof(
+            (int) ($_POST['invoice_id'] ?? 0),
+            (int) ($_SESSION['patient_id'] ?? 0)
+        );
+        Auth::flash($ok ? 'Đã xóa minh chứng.' : 'Không xóa được minh chứng.', $ok);
         header('Location: /index.php?action=my_appointments#hoa-don');
         exit();
     }

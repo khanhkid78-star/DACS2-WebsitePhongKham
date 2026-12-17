@@ -154,6 +154,13 @@ require_once __DIR__ . '/../partials/navbar.php';
                     <?php else: ?>
                         <span class="badge badge-pending">Chưa thanh toán</span>
                     <?php endif; ?>
+
+                    <?php if (!empty($inv['proof'])): ?>
+                        <span class="badge badge-ok">Đã có minh chứng</span>
+                    <?php else: ?>
+                        <span class="badge badge-pending">Chưa upload minh chứng</span>
+                    <?php endif; ?>
+                    
                 </td>
                 <td><?php echo date('d/m/Y H:i', strtotime($inv['created_at'])); ?></td>
             </tr>

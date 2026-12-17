@@ -284,6 +284,11 @@ if (window.jQuery) {
         var preview = document.getElementById("proof-preview");
         if (shot) shot.classList.remove("is-hidden");
         if (preview) preview.src = URL.createObjectURL(file);
+
+        var clear = document.getElementById("proof-clear");
+        if (clear) {
+            clear.setAttribute("data-saved", "0");
+        }
     });
 
     jQuery(document).on("click", "#profile-clear", function () {
@@ -299,6 +304,12 @@ if (window.jQuery) {
     });
 
     jQuery(document).on("click", "#proof-clear", function () {
+        if (this.getAttribute("data-saved") === "1") {
+            var form = jQuery(this).closest("form");
+            form.attr("action", "/index.php?action=clear_proof");
+            form.trigger("submit");
+            return;
+        }
         var shot = document.getElementById("proof-shot");
         var file = document.getElementById("proof-file");
         var preview = document.getElementById("proof-preview");
@@ -358,21 +369,25 @@ if (window.jQuery) {
 
                 var role = document.body.getAttribute("data-role") || "";
                 var proved = d.has_proof === true || d.has_proof === "t" || d.has_proof === "1" || d.has_proof === 1;
-                if (proved) {
-                    html += "<p><strong>Minh chứng chuyển khoản</strong></p>";
-                    html += "<img class=\"proof-preview\" alt=\"Minh chứng\" src=\"/index.php?action=invoice_proof&id=" + encodeURIComponent(d.invoice_id) + "\">";
-                }
                 if (role === "patient" && d.status !== "Paid") {
                     html += "<form action=\"/index.php?action=submit_proof\" method=\"POST\" enctype=\"multipart/form-data\">";
                     html += "<input type=\"hidden\" name=\"invoice_id\" value=\"" + esc(String(d.invoice_id)) + "\">";
                     html += "<div class=\"pay-block\"><p class=\"pay-title\"><strong>Chuyển khoản</strong></p>";
                     html += "<img class=\"pay-qr\" alt=\"QR chuyển khoản\" src=\"/public/photos/qr-bank.jpg\"></div>";
-                    html += "<label>Ảnh minh chứng <input type=\"file\" id=\"proof-file\" name=\"proof\" accept=\"image/jpeg,image/png,image/webp\" required></label>";
-                    html += "<div class=\"shot proof-shot is-hidden\" id=\"proof-shot\">";
-                    html += "<img id=\"proof-preview\" class=\"proof-preview\" alt=\"Minh chứng\">";
-                    html += "<button class=\"shot-x\" id=\"proof-clear\" type=\"button\" aria-label=\"Xóa ảnh\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg></button>";
+                    html += "<label>Ảnh minh chứng <input type=\"file\" id=\"proof-file\" name=\"proof\" accept=\"image/jpeg,image/png,image/webp\"" + (proved ? "" : " required") + "></label>";
+                    html += "<div class=\"shot proof-shot" + (proved ? "" : " is-hidden") + "\" id=\"proof-shot\">";
+                    html += "<img id=\"proof-preview\" class=\"proof-preview\" alt=\"Minh chứng\"";
+                    if (proved) {
+                        html += " src=\"/index.php?action=invoice_proof&id=" + encodeURIComponent(d.invoice_id) + "\"";
+                    }
+                    html += ">";
+                    html += "<button class=\"shot-x\" id=\"proof-clear\" type=\"button\" data-saved=\"" + (proved ? "1" : "0") + "\" aria-label=\"Xóa ảnh\">";
+                    html += "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg></button>";
                     html += "</div>";
                     html += "<p class=\"modal-actions\"><button class=\"btn-navy\" type=\"submit\">Thanh toán</button></p></form>";
+                } else if (proved) {
+                    html += "<div class=\"proof-center\"><p><strong>Minh chứng chuyển khoản</strong></p>";
+                    html += "<img class=\"proof-preview\" alt=\"Minh chứng\" src=\"/index.php?action=invoice_proof&id=" + encodeURIComponent(d.invoice_id) + "\"></div>";
                 }
                 if ((role === "receptionist" || role === "admin") && d.status !== "Paid") {
                     html += "<form action=\"/index.php?action=pay_invoice\" method=\"POST\" onsubmit=\"return confirm('Xác nhận đã thu tiền?');\">";

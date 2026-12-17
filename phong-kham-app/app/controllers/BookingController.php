@@ -72,6 +72,7 @@ class BookingController {
                 $patientName . ' xin khám với BS. ' . $doctorName . ' lúc ' . $when . '. Triệu chứng: ' . $note . '. Vào Quản lý lịch hẹn để xác nhận hoặc hủy.',
                 '/index.php?action=receptionist_appointments'
             );
+
             Notify::send(
                 $this->db,
                 'doctor',
@@ -79,6 +80,23 @@ class BookingController {
                 'Có lịch chờ lễ tân duyệt',
                 $patientName . ' dự kiến khám lúc ' . $when . '. Ca này chưa vào danh sách khám của bạn cho đến khi lễ tân xác nhận.',
                 '/index.php?action=doctor_records'
+            );
+
+
+            $letter = "Kính gửi " . $patientName . ",\n\n"
+                . "Phòng Khám Đa Khoa Hưng Định đã nhận yêu cầu đặt lịch của quý khách.\n\n"
+                . "Bác sĩ: " . $doctorName . "\n"
+                . "Thời gian: " . $when . "\n"
+                . "Triệu chứng: " . $note . "\n"
+                . "Trạng thái: Chờ lễ tân duyệt\n\n"
+                . "Lễ tân sẽ xác nhận trước giờ khám. Hotline: 0931 999 309.\n\n"
+                . "Trân trọng,\nPhòng Khám Đa Khoa Hưng Định\n"
+                . "128 Nguyễn Văn Trỗi, Phú Nhuận, TP. Hồ Chí Minh";
+            Notify::mailPatient(
+                $this->db,
+                $patient_id,
+                'Đã nhận yêu cầu đặt lịch - Phòng Khám Hưng Định',
+                $letter
             );
 
             Auth::flash('Đã gửi yêu cầu. Lễ tân sẽ gọi xác nhận.', true);

@@ -182,6 +182,14 @@ class RecordController {
                     . "Lịch này đã chuyển sang trạng thái Đã khám xong. Quý khách đăng nhập để xem bệnh án và hóa đơn khi lễ tân lập.\n"
                     . "Dùng thuốc đúng liều. Nếu triệu chứng nặng hơn, gọi 0931 999 309.\n\n"
                     . "Trân trọng,\nPhòng Khám Đa Khoa Hưng Định\n128 Nguyễn Văn Trỗi, Phú Nhuận, TP. Hồ Chí Minh";
+
+                    if (!empty($bill)) {
+                        $letter .= "\nHóa đơn #" . (int) $bill['invoice_id'] . "\n";
+                        $letter .= "Tổng: " . number_format((float) $bill['total_amount'], 0, ',', '.') . " đ\n";
+                        $letter .= "Hình thức: " . $bill['payment_method'] . "\n";
+                        $letter .= "Trạng thái: Chưa thanh toán\n";
+                    }
+
                     $pendingMail = array(
                         'db' => $db,
                         'patient_id' => (int) $appointment['patient_id'],
@@ -201,13 +209,17 @@ class RecordController {
         if ($tab !== '') {
             $target .= '&tab=' . urlencode($tab);
         }
-        header('Location: ' . $target);
-        if ($pendingMail && function_exists('fastcgi_finish_request')) {
-            fastcgi_finish_request();
-        }
+
         if ($pendingMail) {
-            Notify::mailPatient($pendingMail['db'], $pendingMail['patient_id'], $pendingMail['subject'], $pendingMail['letter']);
+            Notify::mailPatient(
+                $pendingMail['db'],
+                $pendingMail['patient_id'],
+                $pendingMail['subject'],
+                $pendingMail['letter']
+            );
         }
+        
+        header('Location: ' . $target);
         exit();
     }
 
